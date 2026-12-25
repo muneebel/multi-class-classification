@@ -1,0 +1,34 @@
+=== Loading production split ===
+train=(418328, 66) val=(46481, 66) test=(116203, 66)
+train counts: [152525, 203976, 25743, 1978, 6835, 12504, 14767]
+HARD/minority (<30000 rows): [2, 3, 4, 5, 6]
+
+--- BASELINE lgbm_conv5000 ---
+  baseline [VAL]             w=0.9757 m=0.9551 | c0=0.976 c1=0.979 c2=0.972 c3=0.905 c4=0.915 c5=0.960 c6=0.979
+  baseline [TEST]            w=0.9755 m=0.9569 | c0=0.975 c1=0.979 c2=0.975 c3=0.907 c4=0.929 c5=0.959 c6=0.974
+
+================= APPROACH A : TWO-STAGE CASCADE =================
+  [specialist] specialist classes=[2, 3, 4, 5, 6] (n=61827) best_iter=841 in 16s
+  best tau (VAL-optimal) = 0.74  (val macro=0.9582, rerouted 124/46481 val)
+  cascade rerouted 289/116203 TEST samples
+  CASCADE [TEST]             w=0.9755 m=0.9573 | c0=0.975 c1=0.979 c2=0.975 c3=0.907 c4=0.930 c5=0.960 c6=0.974
+
+================= APPROACH B : COST-SENSITIVE FOCAL LOSS =================
+  [focal_g1.0] gamma=1.0 best_iter=33 in 10s
+  focal gamma=1.0: VAL macro=0.1252
+  [focal_g2.0] gamma=2.0 best_iter=33 in 10s
+  focal gamma=2.0: VAL macro=0.1244
+  [focal_g4.0] gamma=4.0 best_iter=15 in 9s
+  focal gamma=4.0: VAL macro=0.1139
+  --> selected gamma=1.0 (VAL macro=0.1252)
+  focal g=1.0 [VAL]          w=0.2245 m=0.1252 | c0=0.234 c1=0.239 c2=0.349 c3=0.005 c4=0.013 c5=0.011 c6=0.026
+  FOCAL [TEST]               w=0.2234 m=0.1245 | c0=0.235 c1=0.236 c2=0.339 c3=0.005 c4=0.013 c5=0.011 c6=0.032
+
+================= VERDICT (TEST) =================
+  baseline             weighted=0.9755  macro=0.9569
+  A: cascade           weighted=0.9755  macro=0.9573   dMacro=+0.0004
+  B: focal loss        weighted=0.2234  macro=0.1245   dMacro=-0.8324
+
+  >>> WINNER by macro F1: A (cascade)
+  >>> beats baseline?  cascade:YES   focal:NO
+=== DONE ===

@@ -1,0 +1,10 @@
+# Pinned to the versions validated in this project
+scikit-learn==1.7.1
+lightgbm
+xgboost
+optuna
+numpy==2.5.5
+pandas==2.3.3
+matplotlib==3.10.9
+scipy==1.18.1
+joblib==1.6.0
